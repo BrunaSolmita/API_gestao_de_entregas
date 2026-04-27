@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flash Logística</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #f472b6;
+    --pink-light: #fce7f3;
+    --pink-deep: #ec4899;
+    --green: #4d7c0f;
+    --green-bright: #84cc16;
+    --green-light: #d9f99d;
+    --cream: #fefce8;
+    --white: #ffffff;
+    --shadow: 0 4px 24px rgba(236,72,153,0.15);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    min-height: 100vh;
+    background: var(--pink-light);
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* === BACKGROUND === */
+  .bg-blobs {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(60px);
+    opacity: 0.45;
+  }
+  .blob-1 { width: 420px; height: 420px; background: #f9a8d4; top: -80px; left: -80px; }
+  .blob-2 { width: 320px; height: 320px; background: #bbf7d0; top: 30%; right: -60px; }
+  .blob-3 { width: 260px; height: 260px; background: #fde68a; bottom: 10%; left: 20%; }
+  .blob-4 { width: 200px; height: 200px; background: #86efac; bottom: -40px; right: 30%; }
+
+  /* Wavy pink band */
+  .wave-band {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 140px;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* === LAYOUT === */
+  .page-wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 18px 60px;
+  }
+
+  /* === HEADER === */
+  header {
+    text-align: center;
+    padding: 38px 0 10px;
+    position: relative;
+  }
+  .header-badge {
+    display: inline-block;
+    background: var(--green);
+    color: #fff;
+    font-family: 'Fredoka One', cursive;
+    font-size: 0.82rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 4px 18px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+    animation: fadeDown 0.6s ease;
+  }
+  h1 {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(2.6rem, 7vw, 4.2rem);
+    line-height: 1;
+    color: var(--green);
+    text-shadow: 4px 4px 0 var(--pink-deep);
+    animation: fadeDown 0.7s ease 0.1s both;
+  }
+  h1 span { color: var(--pink-deep); }
+  .header-sub {
+    color: var(--green);
+    font-weight: 700;
+    font-size: 1rem;
+    margin-top: 6px;
+    opacity: 0.75;
+    animation: fadeDown 0.7s ease 0.2s both;
+  }
+
+  /* === TABS === */
+  .tabs {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin: 28px 0 20px;
+    animation: fadeUp 0.7s ease 0.3s both;
+  }
+  .tab-btn {
+    background: #fff;
+    border: 2.5px solid var(--pink-deep);
+    color: var(--pink-deep);
+    font-family: 'Fredoka One', cursive;
+    font-size: 1rem;
+    padding: 8px 22px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 3px 3px 0 var(--pink-deep);
+  }
+  .tab-btn:hover, .tab-btn.active {
+    background: var(--pink-deep);
+    color: #fff;
+    transform: translate(-2px, -2px);
+    box-shadow: 5px 5px 0 var(--green);
+  }
+  .tab-btn.green-tab {
+    border-color: var(--green);
+    color: var(--green);
+    box-shadow: 3px 3px 0 var(--green);
+  }
+  .tab-btn.green-tab:hover, .tab-btn.green-tab.active {
+    background: var(--green);
+    color: #fff;
+    box-shadow: 5px 5px 0 var(--pink-deep);
+  }
+
+  /* === CARDS === */
+  .card {
+    background: #fff;
+    border-radius: 22px;
+    border: 2.5px solid var(--pink);
+    box-shadow: 6px 6px 0 var(--pink-deep);
+    padding: 28px 28px 22px;
+    margin-bottom: 22px;
+    animation: fadeUp 0.5s ease both;
+    display: none;
+  }
+  .card.active { display: block; }
+
+  .card-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.5rem;
+    color: var(--green);
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .card-title .icon {
+    background: var(--pink-light);
+    border-radius: 12px;
+    padding: 6px 10px;
+    font-size: 1.2rem;
+  }
+
+  /* === FORM === */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  label {
+    font-weight: 800;
+    font-size: 0.82rem;
+    color: var(--green);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  input, select {
+    border: 2.5px solid var(--pink);
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.97rem;
+    font-weight: 700;
+    color: #333;
+    background: var(--pink-light);
+    outline: none;
+    transition: all 0.2s;
+  }
+  input:focus, select:focus {
+    border-color: var(--green);
+    background: var(--green-light);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 26px;
+    border-radius: 999px;
+    border: none;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.05rem;
+    cursor: pointer;
+    transition: all 0.18s;
+    box-shadow: 3px 3px 0 rgba(0,0,0,0.15);
+  }
+  .btn-pink {
+    background: var(--pink-deep);
+    color: #fff;
+    box-shadow: 4px 4px 0 var(--green);
+  }
+  .btn-pink:hover { transform: translate(-2px,-2px); box-shadow: 6px 6px 0 var(--green); }
+  .btn-green {
+    background: var(--green);
+    color: #fff;
+    box-shadow: 4px 4px 0 var(--pink-deep);
+  }
+  .btn-green:hover { transform: translate(-2px,-2px); box-shadow: 6px 6px 0 var(--pink-deep); }
+  .btn-outline {
+    background: transparent;
+    color: var(--green);
+    border: 2.5px solid var(--green);
+    box-shadow: 3px 3px 0 var(--green);
+  }
+  .btn-outline:hover { background: var(--green-light); transform: translate(-2px,-2px); }
+
+  /* === TABLE === */
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: 14px;
+    border: 2.5px solid var(--pink);
+    margin-top: 10px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.93rem;
+  }
+  thead {
+    background: var(--pink-deep);
+    color: #fff;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1rem;
+  }
+  th { padding: 12px 16px; text-align: left; }
+  td { padding: 11px 16px; border-top: 1.5px solid var(--pink-light); color: #444; font-weight: 700; }
+  tr:nth-child(even) td { background: var(--pink-light); }
+  tr:hover td { background: var(--green-light); }
+
+  /* Status badges */
+  .badge {
+    display: inline-block;
+    padding: 3px 12px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .badge-pendente { background: #fef9c3; color: #854d0e; border: 1.5px solid #fde047; }
+  .badge-rota { background: #dbeafe; color: #1e40af; border: 1.5px solid #93c5fd; }
+  .badge-entregue { background: #dcfce7; color: #166534; border: 1.5px solid #86efac; }
+  .badge-cancelado { background: #fee2e2; color: #991b1b; border: 1.5px solid #fca5a5; }
+
+  /* === ALERT === */
+  .alert-wrap {
+    position: fixed;
+    top: 20px; right: 20px;
+    z-index: 999;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .alert {
+    background: #fff;
+    border-radius: 14px;
+    border-left: 5px solid var(--green);
+    padding: 13px 20px;
+    font-weight: 800;
+    font-size: 0.95rem;
+    box-shadow: 4px 4px 0 var(--pink-deep);
+    animation: slideIn 0.35s ease, fadeOut 0.35s ease 2.6s forwards;
+    max-width: 300px;
+    color: var(--green);
+  }
+  .alert.error { border-color: var(--pink-deep); color: var(--pink-deep); box-shadow: 4px 4px 0 var(--green); }
+
+  /* === UPDATE STATUS INLINE === */
+  .update-row { display: flex; gap: 8px; align-items: center; }
+  .update-row select { flex: 1; padding: 7px 10px; font-size: 0.85rem; }
+  .update-row .btn { padding: 7px 14px; font-size: 0.85rem; }
+
+  /* === DECORATIONS === */
+  .deco {
+    position: fixed;
+    pointer-events: none;
+    font-size: 2.2rem;
+    opacity: 0.18;
+    animation: float 4s ease-in-out infinite alternate;
+  }
+  .deco-1 { top: 12%; left: 4%; animation-delay: 0s; }
+  .deco-2 { top: 35%; right: 5%; animation-delay: 0.8s; }
+  .deco-3 { bottom: 18%; left: 7%; animation-delay: 1.5s; }
+  .deco-4 { bottom: 30%; right: 8%; animation-delay: 0.4s; }
+
+  .divider {
+    height: 3px;
+    background: linear-gradient(90deg, var(--pink-deep), var(--green-bright), var(--pink-deep));
+    border-radius: 3px;
+    margin: 8px 0 22px;
+    opacity: 0.5;
+  }
+
+  /* === EMPTY === */
+  .empty-msg {
+    text-align: center;
+    padding: 32px;
+    color: var(--pink-deep);
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.15rem;
+    opacity: 0.7;
+  }
+
+  /* === ANIMATIONS === */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(60px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes fadeOut {
+    from { opacity: 1; }
+    to { opacity: 0; pointer-events: none; }
+  }
+  @keyframes float {
+    from { transform: translateY(0); }
+    to { transform: translateY(-16px); }
+  }
+
+  /* Responsive */
+  @media(max-width: 600px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .card { padding: 18px 14px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Background blobs -->
+<div class="bg-blobs">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+  <div class="blob blob-4"></div>
+</div>
+
+<!-- Floating decorations -->
+<div class="deco deco-1">🚚</div>
+<div class="deco deco-2">📦</div>
+<div class="deco deco-3">🛵</div>
+<div class="deco deco-4">🗺️</div>
+
+<!-- Alert container -->
+<div class="alert-wrap" id="alertWrap"></div>
+
+<div class="page-wrap">
+  <header>
+    <div class="header-badge">Sistema de Gestão</div>
+    <h1>⚡ Flash <span>Logística</span></h1>
+    <p class="header-sub">Cadastre veículos, motoristas e acompanhe suas entregas</p>
+  </header>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('veiculos')">🚗 Veículos</button>
+    <button class="tab-btn" onclick="switchTab('motoristas')">👤 Motoristas</button>
+    <button class="tab-btn green-tab" onclick="switchTab('entregas')">📦 Entregas</button>
+    <button class="tab-btn green-tab" onclick="switchTab('listar')">📋 Listar Entregas</button>
+  </div>
+
+  <!-- VEÍCULOS -->
+  <div class="card active" id="tab-veiculos">
+    <div class="card-title"><span class="icon">🚗</span> Cadastrar Veículo</div>
+    <div class="divider"></div>
+    <div class="form-grid">
+      <div class="field">
+        <label>ID do Veículo</label>
+        <input type="number" id="v-id" placeholder="Ex: 1">
+      </div>
+      <div class="field">
+        <label>Placa</label>
+        <input type="text" id="v-placa" placeholder="Ex: ABC-1234">
+      </div>
+      <div class="field">
+        <label>Modelo</label>
+        <input type="text" id="v-modelo" placeholder="Ex: Fiat Fiorino">
+      </div>
+    </div>
+    <button class="btn btn-pink" onclick="handlePostVeiculo()">✨ Cadastrar Veículo</button>
+  </div>
+
+  <!-- MOTORISTAS -->
+  <div class="card" id="tab-motoristas">
+    <div class="card-title"><span class="icon">👤</span> Cadastrar Motorista</div>
+    <div class="divider"></div>
+    <div class="form-grid">
+      <div class="field">
+        <label>ID do Motorista</label>
+        <input type="number" id="m-id" placeholder="Ex: 1">
+      </div>
+      <div class="field">
+        <label>Nome</label>
+        <input type="text" id="m-nome" placeholder="Ex: Arthur Silva">
+      </div>
+      <div class="field">
+        <label>CNH</label>
+        <input type="text" id="m-cnh" placeholder="Ex: 12345678910">
+      </div>
+    </div>
+    <button class="btn btn-pink" onclick="handlePostMotorista()">✨ Cadastrar Motorista</button>
+  </div>
+
+  <!-- ENTREGAS -->
+  <div class="card" id="tab-entregas">
+    <div class="card-title"><span class="icon">📦</span> Nova Entrega</div>
+    <div class="divider"></div>
+    <div class="form-grid">
+      <div class="field" style="grid-column: 1/-1">
+        <label>Destino</label>
+        <input type="text" id="e-destino" placeholder="Ex: Rua das Flores, 100">
+      </div>
+      <div class="field">
+        <label>ID do Veículo</label>
+        <input type="number" id="e-veiculo" placeholder="Ex: 1">
+      </div>
+      <div class="field">
+        <label>ID do Motorista</label>
+        <input type="number" id="e-motorista" placeholder="Ex: 1">
+      </div>
+    </div>
+    <button class="btn btn-green" onclick="handlePostEntrega()">🚀 Criar Entrega</button>
+  </div>
+
+  <!-- LISTAR -->
+  <div class="card" id="tab-listar">
+    <div class="card-title"><span class="icon">📋</span> Listar & Gerenciar Entregas</div>
+    <div class="divider"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;align-items:center">
+      <div class="field" style="flex:1;min-width:160px">
+        <label>Filtrar por Status</label>
+        <select id="filtro-status">
+          <option value="">Todas</option>
+          <option value="pendente">Pendente</option>
+          <option value="em rota">Em Rota</option>
+          <option value="entregue">Entregue</option>
+          <option value="cancelado">Cancelado</option>
+        </select>
+      </div>
+      <button class="btn btn-pink" style="margin-top:18px" onclick="handleGetEntregas()">🔍 Buscar</button>
+    </div>
+
+    <div id="entregas-table-wrap">
+      <div class="empty-msg">Clique em "Buscar" para carregar as entregas 🚚</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // === CONFIG SUPABASE ===
+  const SUPABASE_URL = 'https://padmirwkguzcnrubtuxq.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_Rf7N1-GEuPRBkhiY-oCoJg_l9OGcWqp';
+
+  const URL_VEICULOS   = `${SUPABASE_URL}/rest/v1/veiculos`;
+  const URL_MOTORISTAS = `${SUPABASE_URL}/rest/v1/motoristas`;
+  const URL_ENTREGAS   = `${SUPABASE_URL}/rest/v1/entregas`;
+
+  const HEADERS = {
+    'apikey': SUPABASE_KEY,
+    'Authorization': `Bearer ${SUPABASE_KEY}`,
+    'Content-Type': 'application/json'
+  };
+
+  // === ALERTS ===
+  function showAlert(msg, isError = false) {
+    const wrap = document.getElementById('alertWrap');
+    const el = document.createElement('div');
+    el.className = 'alert' + (isError ? ' error' : '');
+    el.textContent = msg;
+    wrap.appendChild(el);
+    setTimeout(() => el.remove(), 3200);
+  }
+
+  // === TABS ===
+  function switchTab(name) {
+    document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    event.currentTarget.classList.add('active');
+  }
+
+  // === POST VEÍCULO ===
+  async function postVeiculo(id, placa, modelo) {
+    const res = await fetch(URL_VEICULOS, {
+      method: 'POST',
+      headers: { ...HEADERS, 'Prefer': 'return=representation' },
+      body: JSON.stringify({ id, placa, modelo })
+    });
+    if (!res.ok) {
+      const err = await res.json();
+      throw new Error(err.message || JSON.stringify(err));
+    }
+    return await res.json();
+  }
+
+  async function handlePostVeiculo() {
+    const id = document.getElementById('v-id').value;
+    const placa = document.getElementById('v-placa').value.trim();
+    const modelo = document.getElementById('v-modelo').value.trim();
+    if (!id || !placa || !modelo) { showAlert('Preencha todos os campos!', true); return; }
+    try {
+      await postVeiculo(Number(id), placa, modelo);
+      showAlert('✅ Veículo cadastrado com sucesso!');
+      document.getElementById('v-id').value = '';
+      document.getElementById('v-placa').value = '';
+      document.getElementById('v-modelo').value = '';
+    } catch(e) { showAlert('❌ Erro: ' + e.message, true); }
+  }
+
+  // === POST MOTORISTA ===
+  async function postMotorista(id, nome, cnh) {
+    const res = await fetch(URL_MOTORISTAS, {
+      method: 'POST',
+      headers: { ...HEADERS, 'Prefer': 'return=representation' },
+      body: JSON.stringify({ id, nome, cnh })
+    });
+    if (!res.ok) {
+      const err = await res.json();
+      throw new Error(err.message || JSON.stringify(err));
+    }
+    return await res.json();
+  }
+
+  async function handlePostMotorista() {
+    const id = document.getElementById('m-id').value;
+    const nome = document.getElementById('m-nome').value.trim();
+    const cnh = document.getElementById('m-cnh').value.trim();
+    if (!id || !nome || !cnh) { showAlert('Preencha todos os campos!', true); return; }
+    try {
+      await postMotorista(Number(id), nome, cnh);
+      showAlert('✅ Motorista cadastrado com sucesso!');
+      document.getElementById('m-id').value = '';
+      document.getElementById('m-nome').value = '';
+      document.getElementById('m-cnh').value = '';
+    } catch(e) { showAlert('❌ Erro: ' + e.message, true); }
+  }
+
+  // === POST ENTREGA ===
+  async function postEntrega(destino, veiculoId, motoristaId) {
+    const res = await fetch(URL_ENTREGAS, {
+      method: 'POST',
+      headers: { ...HEADERS, 'Prefer': 'return=representation' },
+      body: JSON.stringify({ destino, veiculo_id: veiculoId, motorista_id: motoristaId, status: 'pendente' })
+    });
+    if (!res.ok) {
+      const err = await res.json();
+      throw new Error(err.message || JSON.stringify(err));
+    }
+    return await res.json();
+  }
+
+  async function handlePostEntrega() {
+    const destino = document.getElementById('e-destino').value.trim();
+    const veiculoId = document.getElementById('e-veiculo').value;
+    const motoristaId = document.getElementById('e-motorista').value;
+    if (!destino || !veiculoId || !motoristaId) { showAlert('Preencha todos os campos!', true); return; }
+    try {
+      await postEntrega(destino, Number(veiculoId), Number(motoristaId));
+      showAlert('✅ Entrega criada com sucesso!');
+      document.getElementById('e-destino').value = '';
+      document.getElementById('e-veiculo').value = '';
+      document.getElementById('e-motorista').value = '';
+    } catch(e) { showAlert('❌ Erro: ' + e.message, true); }
+  }
+
+  // === GET ENTREGAS ===
+  async function getEntregas(status = null) {
+    let endpoint = `${URL_ENTREGAS}?select=*,veiculos(placa,modelo),motoristas(nome)`;
+    if (status) endpoint += `&status=eq.${encodeURIComponent(status)}`;
+    const res = await fetch(endpoint, { headers: HEADERS });
+    if (!res.ok) throw new Error('Erro ao buscar entregas');
+    return await res.json();
+  }
+
+  async function handleGetEntregas() {
+    const status = document.getElementById('filtro-status').value;
+    const wrap = document.getElementById('entregas-table-wrap');
+    wrap.innerHTML = '<div class="empty-msg">Carregando... 🚚</div>';
+    try {
+      const data = await getEntregas(status || null);
+      renderTable(data);
+    } catch(e) {
+      wrap.innerHTML = '<div class="empty-msg" style="color:#ec4899">Erro ao carregar: ' + e.message + '</div>';
+    }
+  }
+
+  // === UPDATE STATUS ===
+  async function updateStatus(id, novoStatus) {
+    const res = await fetch(`${URL_ENTREGAS}?id=eq.${id}`, {
+      method: 'PATCH',
+      headers: { ...HEADERS, 'Prefer': 'return=representation' },
+      body: JSON.stringify({ status: novoStatus })
+    });
+    if (!res.ok) {
+      const err = await res.json();
+      throw new Error(err.message || JSON.stringify(err));
+    }
+    return await res.json();
+  }
+
+  async function handleUpdateStatus(id, selectEl, btnEl) {
+    const novoStatus = selectEl.value;
+    btnEl.disabled = true;
+    btnEl.textContent = '...';
+    try {
+      await updateStatus(id, novoStatus);
+      showAlert('✅ Status atualizado para "' + novoStatus + '"!');
+      handleGetEntregas();
+    } catch(e) {
+      showAlert('❌ Erro: ' + e.message, true);
+      btnEl.disabled = false;
+      btnEl.textContent = '✔';
+    }
+  }
+
+  // === DELETE ENTREGA ===
+  async function deleteEntrega(id) {
+    const res = await fetch(`${URL_ENTREGAS}?id=eq.${id}`, {
+      method: 'DELETE',
+      headers: { ...HEADERS, 'Prefer': 'return=representation' }
+    });
+    if (!res.ok) throw new Error('Erro ao deletar');
+    return true;
+  }
+
+  async function handleDelete(id) {
+    if (!confirm('Tem certeza que deseja deletar esta entrega?')) return;
+    try {
+      await deleteEntrega(id);
+      showAlert('🗑️ Entrega deletada!');
+      handleGetEntregas();
+    } catch(e) { showAlert('❌ Erro: ' + e.message, true); }
+  }
+
+  // === RENDER TABLE ===
+  function statusBadge(s) {
+    const map = {
+      'pendente': 'badge-pendente',
+      'em rota': 'badge-rota',
+      'entregue': 'badge-entregue',
+      'cancelado': 'badge-cancelado'
+    };
+    return `<span class="badge ${map[s] || 'badge-pendente'}">${s}</span>`;
+  }
+
+  function renderTable(data) {
+    const wrap = document.getElementById('entregas-table-wrap');
+    if (!data || data.length === 0) {
+      wrap.innerHTML = '<div class="empty-msg">Nenhuma entrega encontrada 📭</div>';
+      return;
+    }
+    const rows = data.map(e => `
+      <tr>
+        <td><strong>#${e.id}</strong></td>
+        <td>${e.destino || '-'}</td>
+        <td>${e.motoristas ? e.motoristas.nome : (e.motorista_id || '-')}</td>
+        <td>${e.veiculos ? e.veiculos.placa + ' — ' + e.veiculos.modelo : (e.veiculo_id || '-')}</td>
+        <td>${statusBadge(e.status)}</td>
+        <td>
+          <div class="update-row">
+            <select id="sel-${e.id}">
+              <option value="pendente" ${e.status==='pendente'?'selected':''}>Pendente</option>
+              <option value="em rota" ${e.status==='em rota'?'selected':''}>Em Rota</option>
+              <option value="entregue" ${e.status==='entregue'?'selected':''}>Entregue</option>
+              <option value="cancelado" ${e.status==='cancelado'?'selected':''}>Cancelado</option>
+            </select>
+            <button class="btn btn-green" id="btn-${e.id}" onclick="handleUpdateStatus(${e.id}, document.getElementById('sel-${e.id}'), document.getElementById('btn-${e.id}'))">✔</button>
+            <button class="btn" style="background:#fee2e2;color:#991b1b;border:1.5px solid #fca5a5;box-shadow:2px 2px 0 #fca5a5;padding:7px 12px;" onclick="handleDelete(${e.id})">🗑</button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+
+    wrap.innerHTML = `
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Destino</th>
+              <th>Motorista</th>
+              <th>Veículo</th>
+              <th>Status</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    `;
+  }
+</script>
+</body>
+</html>
